@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Evaluacion23200927</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* Aquí apliqué los colores exactos de mi diseño  */
+        body { 
+            margin: 0; padding: 0;
+            font-family: Arial, sans-serif; /* Fuente Arial como en mi proyecto */
+            background-color: #F5F5F3; /* Fondo gris clarito  */
+            color: #0F0F0F; /* Texto casi negro */
+        }
+
+        /* Estilo para el contenedor principal de la tienda  */
+        .container {
+            width: 95%;
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        /* Títulos centrados con el color de mi marca  */
+        h1, h4 {
+            text-align: center;
+            color: #0F0F0F;
+            margin-top: 20px;
+        }
+
+        /* Estilo de las tarjetas (cards) igual al de mis secciones de contacto  */
+        .card { 
+            border: 1px solid #CFCFCF; 
+            background-color: #FFFFFF;
+            border-radius: 0; /* Cuadradas como en mi CSS original */
+        }
+
+        /* Clase para resaltar el borde izquierdo, la usé en el header del carrito  */
+        .destacada-header {
+            border-left: 4px solid #B8A46D;
+            background-color: #0F0F0F !important;
+        }
+
+        /* Botón primario con el color dorado de mi manual de identidad */
+        .btn-primary { 
+            background-color: #B8A46D; 
+            border: none; 
+            font-weight: bold;
+            color: white;
+        }
+
+        .btn-primary:hover { 
+            background-color: #0F0F0F; /* Cambio a negro al pasar el mouse */
+        }
+
+        /* Para que las imágenes de los productos se vean uniformes  */
+        .producto-img {
+            height: 250px;
+            object-fit: contain;
+            background-color: #F5F5F3;
+            padding: 10px;
+        }
+
+        /* El footer negro como el de mi proyecto */
+        footer {
+            text-align: center;
+            padding: 20px;
+            background-color: #0F0F0F;
+            color: white;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container my-4">
+    <h1>Macario Jiménez</h1>
+    <p class="text-center">Colección Exclusiva</p>
+    
+    <div class="row g-4" id="productos"></div>
+
+    <hr style="border-top: 1px solid #B8A46D; margin: 40px 0;">
+
+    <div class="card shadow-sm">
+        <div class="card-header destacada-header text-white d-flex justify-content-between align-items-center">
+            <h4 class="mb-0">Carrito de compras</h4>
+            <button class="btn btn-sm btn-outline-light" onclick="vaciarCarrito()">Vaciar Carrito</button>
+        </div>
+        <div class="card-body">
+            <ul id="carrito" class="list-group mb-3 list-group-flush"></ul>
+            <div class="d-flex justify-content-between align-items-center">
+                <h4>Total: <span style="color: #B8A46D;">$<span id="total">0.00</span></span></h4>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p>&copy; 2026 Macario Jiménez - Diseño de Moda</p>
+</footer>
+
+<script>
+// Mis productos con las rutas de mis imágenes de moda 
+const productos = [
+    { id: 1, nombre: "Diseño Moderno", precio: 2500, imagen: "https://l23200919-byte.github.io/JSModas/Macariocoleccion2.webp" },
+    { id: 2, nombre: "Diseño Clásico", precio: 1850, imagen: "https://l23200919-byte.github.io/JSModas/Macariocoleccion3.webp" },
+    { id: 3, nombre: "Diseño Elegante", precio: 1200, imagen: "https://l23200919-byte.github.io/JSModas/Macariocoleccion1.webp" },
+    { id: 4, nombre: "Diseño Innovador", precio: 950, imagen: "https://l23200919-byte.github.io/JSModas/Macariocoleccion5.webp" },
+    { id: 5, nombre: "Diseño Contemporáneo", precio: 450, imagen: "https://l23200919-byte.github.io/JSModas/Macariocoleccion4.webp" }
+];
+
+let carrito = []; // Mi arreglo para el carrito 
+
+
+// Función para mostrar los productos en el HTML 
+function mostrarProductos() {
+    const contenedor = document.getElementById("productos");
+    contenedor.innerHTML = "";
+    productos.forEach(producto => {
+        contenedor.innerHTML += `
+            <div class="col-md-4 col-lg-2 mb-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <img src="${producto.imagen}" class="card-img-top producto-img" alt="${producto.nombre}">
+                    <div class="card-body text-center">
+                        <h6 class="fw-bold">${producto.nombre}</h6>
+                        <p class="mb-2" style="color: #B8A46D;">$${producto.precio.toFixed(2)}</p>
+                        <input type="number" id="cantidad-${producto.id}" class="form-control mb-2 form-control-sm text-center" value="1" min="1">
+                        <button class="btn btn-primary btn-sm w-100" onclick="agregarCarrito(${producto.id})">Agregar</button>
+                    </div>
+                </div>
+            </div>`;
+    });
+}
+
+// Lógica para meter cosas al carrito 
+function agregarCarrito(id) {
+    const producto = productos.find(p => p.id === id); // Uso find para buscar por ID
+    const cantidadInput = document.getElementById(`cantidad-${id}`);
+    const cantidad = parseInt(cantidadInput.value);
+
+    // Validación de seguridad para que no agreguen 0 o letras 
+    if (cantidad <= 0 || isNaN(cantidad)) {
+        alert("Ingresa una cantidad válida");
+        return;
+    }
+
+    const productoEnCarrito = carrito.find(item => item.id === id);
+    if (productoEnCarrito) {
+        productoEnCarrito.cantidad += cantidad; // Si ya existe, solo sumo la cantidad 
+    } else {
+        carrito.push({ ...producto, cantidad: cantidad }); // Si no, lo agrego nuevo 
+    }
+    mostrarCarrito();
+}
+
+// Función con vibe encoding para eliminar un producto específico del carrito 
+function eliminarDelCarrito(id) {
+    carrito = carrito.filter(item => item.id !== id);
+    mostrarCarrito();
+}
+
+// Función para pintar el carrito y sacar el total 
+function mostrarCarrito() {
+    const lista = document.getElementById("carrito");
+    const totalHTML = document.getElementById("total");
+    lista.innerHTML = "";
+    let total = 0; // Acumulador del total 
+
+    carrito.forEach(item => {
+        const subtotal = item.precio * item.cantidad;
+        total += subtotal; // Sumatoria de subtotales 
+        lista.innerHTML += `
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="fw-bold">${item.nombre}</span><br>
+                    <small class="text-muted">Cant: ${item.cantidad} | c/u: $${item.precio.toFixed(2)}</small>
+                </div>
+                <div>
+                    <span class="badge bg-dark rounded-pill me-2">$${subtotal.toFixed(2)}</span>
+                    <button class="btn btn-sm btn-outline-danger border-0" onclick="eliminarDelCarrito(${item.id})">✕</button>
+                </div>
+            </li>`;
+    });
+    totalHTML.innerText = total.toFixed(2); // Inyecto el total final 
+}
+
+// Para limpiar todo el arreglo y la vista 
+function vaciarCarrito() {
+    carrito = [];
+    mostrarCarrito();
+}
+
+// Ejecuto la función para que se vean los productos al cargar 
+mostrarProductos();
+</script>
+</body>
+</html>
